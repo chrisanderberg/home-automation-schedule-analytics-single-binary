@@ -59,7 +59,7 @@ func Layout(title string, currentPath string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " — Schedule Analytics</title><link rel=\"stylesheet\" href=\"/static/css/style.css\"><script src=\"/static/js/htmx.min.js\"></script><script src=\"/static/js/charts.js\" defer></script><script src=\"/static/js/control-form.js\" defer></script></head><body><nav class=\"nav\"><div class=\"nav-inner\"><a href=\"/\" class=\"nav-brand\">Schedule Analytics</a><div class=\"nav-links\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " — Schedule Analytics</title><link rel=\"stylesheet\" href=\"/static/css/style.css?v=raw-series-wide\"><script src=\"/static/js/htmx.min.js\"></script><script src=\"/static/js/charts.js\" defer></script><script src=\"/static/js/control-form.js\" defer></script></head><body><nav class=\"nav\"><div class=\"nav-inner\"><a href=\"/\" class=\"nav-brand\">Schedule Analytics</a><div class=\"nav-links\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

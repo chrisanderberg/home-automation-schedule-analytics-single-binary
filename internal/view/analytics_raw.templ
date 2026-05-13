@@ -91,9 +91,9 @@ templ RawAnalyticsPanel(data RawAnalyticsViewData) {
 				@ChartCanvas(data.TotalTransitionChart)
 			</div>
 		</div>
-		<div class="analytics-grid">
+		<div class="analytics-grid raw-series-grid">
 			for _, state := range data.HoldingStates {
-				<div class="analytics-card">
+				<div class="analytics-card analytics-card-wide">
 					<div class="card-meta">
 						<span class="badge badge-state">{ state.Label }</span>
 						<span>{ state.TotalHolding }</span>
@@ -103,7 +103,7 @@ templ RawAnalyticsPanel(data RawAnalyticsViewData) {
 				</div>
 			}
 			for _, transition := range data.TransitionSeries {
-				<div class="analytics-card">
+				<div class="analytics-card analytics-card-wide">
 					<div class="card-meta">
 						<span class="badge badge-state">{ transition.Label }</span>
 						<span>{ transition.TransitionTotal }</span>

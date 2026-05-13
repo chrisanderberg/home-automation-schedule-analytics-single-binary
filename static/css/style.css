@@ -736,11 +736,19 @@ h3 {
 
 .analytics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: 1fr;
   gap: var(--space-md);
 }
 
+.analytics-grid + .analytics-grid {
+  margin-top: var(--space-md);
+}
+
 .analytics-grid-primary {
+  grid-template-columns: 1fr;
+}
+
+.raw-series-grid {
   grid-template-columns: 1fr;
 }
 
@@ -753,6 +761,7 @@ h3 {
 }
 
 .analytics-card-wide {
+  grid-column: 1 / -1;
   padding-bottom: var(--space-lg);
 }
 
