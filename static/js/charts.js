@@ -107,12 +107,14 @@
   function drawStacked(ctx, width, height, payload) {
     const stacks = payload && payload.stacks;
     if (!stacks || stacks.length === 0) return null;
+    const basis = payload.basis || null;
     drawFrame(ctx, width, height);
     const plotW = width - PADDING.left - PADDING.right;
     const plotH = height - PADDING.top - PADDING.bottom;
     const barW = plotW / TOTAL_BUCKETS;
 
     for (let bucket = 0; bucket < TOTAL_BUCKETS; bucket++) {
+      if (basis && (basis[bucket] || 0) <= 0) continue;
       let y = height - PADDING.bottom;
       for (let s = 0; s < stacks.length; s++) {
         const values = stacks[s].values || [];
@@ -154,6 +156,19 @@
         const value = rendered.payload.series[bucket] || 0;
         text = bucketLabel(bucket) + " \u2014 " + formatValue(value, rendered.payload.valueFormat);
       } else {
+        const basis = rendered.payload.basis || null;
+        if (basis && (basis[bucket] || 0) <= 0) {
+          text = bucketLabel(bucket) + " \u2014 no holding data";
+          tip.textContent = text;
+          tip.style.display = "block";
+          const tipWidth = Math.ceil(tip.getBoundingClientRect().width || tip.offsetWidth || 0);
+          const minLeft = Math.max(PADDING.left, 0);
+          const maxLeft = Math.max(minLeft, rect.width - tipWidth - 10);
+          const tipLeft = Math.max(minLeft, Math.min(event.clientX - rect.left + 8, maxLeft));
+          tip.style.left = tipLeft + "px";
+          tip.style.top = "4px";
+          return;
+        }
         const stacks = rendered.payload.stacks || [];
         const parts = [];
         for (let i = 0; i < stacks.length; i++) {

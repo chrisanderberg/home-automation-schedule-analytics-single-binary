@@ -37,6 +37,7 @@ type weeklyBarPayload struct {
 
 type weeklyStackedPayload struct {
 	Stacks      []weeklyStack `json:"stacks"`
+	Basis       []float64     `json:"basis,omitempty"`
 	ValueFormat string        `json:"valueFormat"`
 }
 
@@ -438,9 +439,10 @@ func buildAnalyticsDashboardData(r *http.Request, db *sql.DB, control storage.Co
 			if err != nil {
 				return view.AnalyticsDashboardData{}, err
 			}
-			selectedReport, err := derived.ClockBySlug(selectedClock)
-			if err == nil {
-				data.Analytics = buildAnalyticsViewData(derived, selectedReport)
+			selectedReport, reportErr := derived.ClockBySlug(selectedClock)
+			selectedRaw, rawErr := rawReport.ClockBySlug(selectedClock)
+			if reportErr == nil && rawErr == nil {
+				data.Analytics = buildAnalyticsViewData(derived, selectedReport, selectedRaw)
 			}
 		}
 	}
@@ -671,7 +673,7 @@ func formatFloatParam(value float64) string {
 }
 
 // buildAnalyticsViewData projects analytics report data into the view model consumed by the template.
-func buildAnalyticsViewData(report analytics.DerivedReport, selected analytics.DerivedClockReport) view.AnalyticsViewData {
+func buildAnalyticsViewData(report analytics.DerivedReport, selected analytics.DerivedClockReport, raw analytics.RawClockReport) view.AnalyticsViewData {
 	data := view.AnalyticsViewData{
 		HasData:      true,
 		ModelID:      report.ModelID,
@@ -700,7 +702,7 @@ func buildAnalyticsViewData(report analytics.DerivedReport, selected analytics.D
 		})
 	}
 	data.ChartLegendItems = legendItems
-	data.OccupancyChart = buildWeeklyStackedChartData(selected.OccupancySeries, "share", "Actual occupancy by bucket")
+	data.OccupancyChart = buildWeeklyStackedChartDataWithBasis(selected.OccupancySeries, totalHoldingBasis(raw), "share", "Actual occupancy by bucket")
 	data.PreferenceChart = buildWeeklyStackedChartData(selected.PreferenceSeries, "share", "Inferred preference by bucket")
 	return data
 }
@@ -774,6 +776,10 @@ func buildWeeklyBarChartData(values []float64, valueFormat, summary string) view
 }
 
 func buildWeeklyStackedChartData(series []analytics.Series, valueFormat, summary string) view.ChartData {
+	return buildWeeklyStackedChartDataWithBasis(series, nil, valueFormat, summary)
+}
+
+func buildWeeklyStackedChartDataWithBasis(series []analytics.Series, basis []float64, valueFormat, summary string) view.ChartData {
 	stacks := make([]weeklyStack, 0, len(series))
 	for idx, stateSeries := range series {
 		stacks = append(stacks, weeklyStack{
@@ -784,9 +790,22 @@ func buildWeeklyStackedChartData(series []analytics.Series, valueFormat, summary
 	}
 	return view.ChartData{
 		Kind:    "stacked",
-		Payload: marshalChartPayload(weeklyStackedPayload{Stacks: stacks, ValueFormat: valueFormat}),
+		Payload: marshalChartPayload(weeklyStackedPayload{Stacks: stacks, Basis: basis, ValueFormat: valueFormat}),
 		Summary: summary,
 	}
+}
+
+func totalHoldingBasis(raw analytics.RawClockReport) []float64 {
+	basis := make([]float64, domain.BucketsPerWeek)
+	for _, holding := range raw.HoldingMillis {
+		for i, value := range holding.Buckets {
+			if i >= len(basis) {
+				break
+			}
+			basis[i] += float64(value)
+		}
+	}
+	return basis
 }
 
 func marshalChartPayload(value any) string {
